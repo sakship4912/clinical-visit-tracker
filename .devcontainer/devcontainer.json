@@ -1,0 +1,7 @@
+{
+  "name": "clinical-visit-tracker",
+  "image": "mcr.microsoft.com/devcontainers/java:21",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "forwardPorts": [8081, 8082],
+  "customizations": { "vscode": { "extensions": ["vscjava.vscode-java-pack"] } }
+}

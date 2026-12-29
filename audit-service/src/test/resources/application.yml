@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:audit;MODE=PostgreSQL
+  flyway.locations: classpath:db/migration/common
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  rabbitmq.listener.simple.auto-startup: false
+app:
+  auditor-password: test

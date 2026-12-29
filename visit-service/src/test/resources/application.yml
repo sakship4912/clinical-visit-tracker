@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:visits;MODE=PostgreSQL
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+app:
+  scheduler-password: test
+  viewer-password: test
+  outbox-enabled: false

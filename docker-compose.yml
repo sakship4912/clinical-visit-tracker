@@ -1,0 +1,54 @@
+# Each service has its own database. They talk only through RabbitMQ.
+services:
+  visits-db:
+    image: postgres:17
+    environment: { POSTGRES_DB: visits, POSTGRES_USER: clinic, POSTGRES_PASSWORD: "${DB_PASSWORD:?copy .env.example to .env}" }
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: &db-health
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U clinic -d $$POSTGRES_DB"]
+      interval: 3s
+      retries: 20
+
+  audit-db:
+    image: postgres:17
+    environment: { POSTGRES_DB: audit, POSTGRES_USER: clinic, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck: *db-health
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment: { RABBITMQ_DEFAULT_USER: clinic, RABBITMQ_DEFAULT_PASS: "${RABBIT_PASSWORD}" }
+    ports: ["127.0.0.1:5672:5672", "127.0.0.1:15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  visit-service:
+    build: ./visit-service
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://visits-db:5432/visits
+      DB_PASSWORD: ${DB_PASSWORD}
+      RABBIT_HOST: rabbitmq
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD}
+      SCHEDULER_PASSWORD: ${SCHEDULER_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      visits-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  audit-service:
+    build: ./audit-service
+    environment:
+      DB_URL: jdbc:postgresql://audit-db:5432/audit
+      DB_PASSWORD: ${DB_PASSWORD}
+      RABBIT_HOST: rabbitmq
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD}
+      AUDITOR_PASSWORD: ${AUDITOR_PASSWORD}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      audit-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }

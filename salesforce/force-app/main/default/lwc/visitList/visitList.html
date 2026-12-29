@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Clinical visits" icon-name="standard:event">
+        <div class="slds-var-p-horizontal_medium">
+            <lightning-input type="number" label="Patient number" min="1" step="1" value={patientId}
+                onchange={handlePatientChange}></lightning-input>
+            <lightning-button class="slds-var-m-vertical_small" variant="brand" label="Show visits"
+                onclick={loadVisits} disabled={isLoading}></lightning-button>
+            <p lwc:if={error} role="alert" class="slds-text-color_error">{error}</p>
+            <lightning-datatable lwc:if={hasVisits} key-field="id" data={visits} columns={columns}
+                hide-checkbox-column></lightning-datatable>
+            <p lwc:if={isEmpty}>This patient has no visits.</p>
+        </div>
+    </lightning-card>
+</template>
